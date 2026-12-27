@@ -1,6 +1,6 @@
 // Run: node sync.check.mjs (about 80 s). Faster: start it 4 times at once with 15 at the end, for 15 runs each. Two people edit at random, with delays and lost connections. Everyone must end with the same map.
 import assert from'node:assert';import fs from'node:fs';import'./page/sync.js'
-const{diff,apply,clean,quant,clone,blank,pack,unpack,TYPES}=SYNC,rnd=n=>Math.random()*n|0,src=fs.readFileSync(new URL('page/land.js',import.meta.url),'utf8')
+const{diff,apply,merge,clean,quant,clone,blank,pack,unpack,TYPES}=SYNC,rnd=n=>Math.random()*n|0,src=fs.readFileSync(new URL('page/land.js',import.meta.url),'utf8')
 for(const[K,c]of[['items','KIND'],['lines','LINE']]){const body=src.split(`const ${c}={`)[1].split('}}')[0];assert.deepEqual([...body.matchAll(/(\w+):\{n:/g)].map(m=>m[1]).sort(),[...TYPES[K]].sort(),c+' and TYPES differ')}
 const start=unpack(JSON.parse(fs.readFileSync(new URL('example-map.json',import.meta.url))));assert.equal(diff(start,unpack(pack(start))),null)
 const b0=blank(),kept=apply(blank(),clean(diff(b0,start),b0));assert.equal(diff(kept,start),null,'the real map must pass the checks unchanged')
@@ -25,15 +25,27 @@ L.fresh();assert.equal(holes(),0)
 
 let id=1e6;const edit=d=>{const o=d.items[rnd(d.items.length)],l=d.lines[rnd(d.lines.length)];[()=>{o.x=rnd(1200)},()=>{o.name='n'+rnd(99)},()=>{l.p[rnd(l.p.length)]=[rnd(1200),rnd(900)]},()=>d.items.push({id:id++,t:'house',name:'',x:rnd(1200),y:9,r:0,s:1}),()=>{if(d.items.length>5)d.items.splice(rnd(d.items.length),1)},()=>{const n=cellAt(rnd(1200),9);for(let k=0;k<40;k++)d.H[n+k%5]=rnd(5000)/50+.003},()=>{d.F[cellAt(rnd(1200),9)]=Math.random()},()=>{const a=[-50*rnd(9),-50*rnd(9),1200+50*rnd(9),900+50*rnd(9)];d.area=a;L.setMap(d);L.fill();d.H=L.H();d.F=L.F();d.G=L.G()},()=>{d.G[cellAt(rnd(1200),9)]=rnd(9)},()=>{l.l0=rnd(9);l.g=1+rnd(8)},()=>{if(o.note)delete o.note;else o.note='x'}][rnd(11)]()}
 const sorted=d=>{const q=quant(d);return{...q,items:[...q.items].sort((a,b)=>a.id-b.id),lines:[...q.lines].sort((a,b)=>a.id-b.id)}}
-for(let run=0;run<(+process.argv[2]||60);run++){const hub=clone(start),P=[0,1].map(()=>({d:{...clone(start),H:Float32Array.from(start.H,v=>v/50),F:Float32Array.from(start.F,v=>v/255)},base:clone(start),inbox:[],out:null,on:true}))
- const send=p=>{if(!p.on||p.out)return;const op=diff(p.base,quant(p.d));if(op)p.out=JSON.parse(JSON.stringify(op))},serve=p=>{if(!p.on||!p.out||p.sent)return;p.sent=true;const op=clean(p.out,hub);apply(hub,op);for(const q of P)if(q.on)q.inbox.push({op:JSON.stringify(op),mine:q==p})}
- const read=p=>{const m=p.inbox.shift();if(!m)return;const op=JSON.parse(m.op);if(m.mine){p.out=null;p.sent=false}else apply(p.d,op,p.base);apply(p.base,op)}
- const drop=p=>{p.on=false;p.out=null;p.sent=false;p.inbox=[]},join=p=>{if(p.on)return;const h=clone(hub),op=diff(p.base,h);if(op)apply(p.d,op,p.base);p.base=h;p.on=true}
- for(let i=0;i<250;i++){const p=P[rnd(2)];[()=>edit(p.d),()=>edit(p.d),()=>send(p),()=>serve(p),()=>read(p),()=>read(p),()=>rnd(8)||drop(p),()=>join(p)][rnd(8)]()}
- for(let i=0;i<30;i++)for(const p of P){join(p);send(p);serve(p);while(p.inbox.length)read(p)}
+// ---- joining two versions
+const same=(a,b,t)=>assert.equal(diff(sorted(a),sorted(b)),null,t),busy=(d,n)=>{const f={...clone(d),H:Float32Array.from(d.H,v=>v/50),F:Float32Array.from(d.F,v=>v/255)};for(let i=0;i<n;i++)edit(f);return clone(quant(f))},all=(r,w)=>Object.fromEntries(r.conflicts.map(c=>[c.key,w]))
+for(let i=0;i<(+process.argv[2]||60);i++){const a=busy(start,14),b=busy(start,14),r=merge(start,a,b),M=all(r,'mine'),T=all(r,'theirs')
+ same(merge(start,a,start).result,a,'only mine changed');same(merge(start,start,b).result,b,'only theirs changed');assert.equal(merge(start,a,a).conflicts.length,0,'equal changes are no conflict')
+ same(merge(start,a,b,M).result,merge(start,b,a,T).result,'both sides get the same map');same(merge(start,a,b,T).result,merge(start,b,a,M).result,'both sides get the same map')
+ same(merge(null,a,b,all(merge(null,a,b),'mine')).result,a,'no start, all mine');same(merge(null,a,b,all(merge(null,a,b),'theirs')).result,b,'no start, all theirs')
+ // a conflict gives what was chosen, and nothing else changes
+ for(const c of r.conflicts){const x=merge(start,a,b,{...M,[c.key]:'theirs'}).result;if(c.kind=='items'||c.kind=='lines'){const o=x[c.kind].find(o=>o.id==c.id),t=b[c.kind].find(o=>o.id==c.id);c.field=='*'?assert.deepEqual(o,t):c.field=='pos'?assert.deepEqual([o.x,o.y],[t.x,t.y]):assert.deepEqual(o[c.field],t[c.field])}}}
+for(const bad of[{t:'windmill'},{id:'<b>'},{s:'<img>'}]){const m=structuredClone(pack(start));Object.assign(m.items[0],bad);assert.throws(()=>unpack(m),/not a map file/)}
+{const b=clone(start);b.items=b.items.map(o=>Object.fromEntries(Object.entries(o).reverse()));assert.deepEqual(merge(start,start,b).from,{mine:[],theirs:[]},'the order of fields is no change')}
+{const a=clone(start),b=clone(start),k=start.items[0].id,at=(d)=>d.items.find(o=>o.id==k);at(a).x+=50;at(b).y+=50;at(a).name='A';at(b).note='B';let r=merge(start,a,b);assert.deepEqual(r.conflicts.map(c=>c.field),['pos']);const o=at(merge(start,a,b,{[r.conflicts[0].key]:'theirs'}).result);assert.deepEqual([o.x,o.y,o.name,o.note],[at(b).x,at(b).y,'A','B'])
+ b.items=b.items.filter(o=>o.id!=k);r=merge(start,a,b);assert.equal(r.conflicts[0].field,'*');assert(at(r.result));assert(!at(merge(start,a,b,{[r.conflicts[0].key]:'theirs'}).result))}
+// ---- two people, delays and lost connections. The server takes a change only when it was made on the newest map.
+for(let run=0;run<(+process.argv[2]||60);run++){let hub=clone(start),rev=1;const P=[0,1].map(()=>({d:clone(start),base:clone(start),rev:1,inbox:[],wait:false,on:true}))
+ const take=(p,h,r)=>{const q=merge(p.base,p.d,h),k=Object.fromEntries(q.conflicts.map(c=>[c.key,rnd(2)?'mine':'theirs']));p.d=merge(p.base,p.d,h,k).result;p.base=clone(h);p.rev=r}
+ const send=p=>{if(!p.on||p.wait)return;const op=diff(p.base,p.d);if(!op)return;p.wait=true;if(p.rev!=rev)return p.inbox.push({map:JSON.stringify(pack(hub)),rev});const c=clean(JSON.parse(JSON.stringify(op)),hub);apply(hub,c);rev++;for(const q of P)if(q.on)q.inbox.push({op:JSON.stringify(c),own:q==p,rev})}
+ const read=p=>{const m=p.inbox.shift();if(!m)return;if(m.map){if(m.rev>p.rev)take(p,unpack(JSON.parse(m.map)),m.rev);p.wait=false}else if(m.rev>p.rev){const h=apply(clone(p.base),JSON.parse(m.op));if(m.own){p.base=h;p.rev=m.rev;p.wait=false}else take(p,h,m.rev)}else if(m.own)p.wait=false}
+ const drop=p=>{p.on=false;p.wait=false;p.inbox=[]},join=p=>{if(p.on)return;p.on=true;take(p,clone(hub),rev)}
+ for(let i=0;i<200;i++){const p=P[rnd(2)];[()=>{p.d=busy(p.d,1)},()=>{p.d=busy(p.d,1)},()=>send(p),()=>read(p),()=>read(p),()=>rnd(8)||drop(p),()=>join(p)][rnd(7)]()}
+ for(let i=0;i<30;i++)for(const p of P){join(p);send(p);for(const q of P)while(q.inbox.length)read(q)}
  for(const p of P)assert.equal(diff(sorted(hub),sorted(p.d)),null,'maps differ after run '+run)}
-// one person deletes a place, the other changed it offline: it stays, with the change
-{const base=clone(start),me=clone(start),hub=clone(start),x=me.items[0];x.name='Mine';hub.items.shift();apply(me,diff(base,hub),base);apply(hub,clean(diff(hub,me),hub));assert.equal(hub.items.find(o=>o.id==x.id).name,'Mine')}
 // bad input
 const h=clone(start);assert.deepEqual(clean({items:{5:{id:5,t:'<img>',name:'a',x:1,y:1,r:0,s:1},'-1':null,x:3},H:[1,'a',9e9,1,2,99999],lines:{1:{p:[[1]]}}},h),{});assert.deepEqual(clean(JSON.parse('{"items":{"__proto__":{"x":1}}}'),h),{});assert.deepEqual(clean(null,h),{});for(const a of[[0,0,1200],[0,0,1210,900],[-9000,0,1200,900],[0,0,300,900],'x'])assert.deepEqual(clean({area:a},h),{})
 console.log('ok')

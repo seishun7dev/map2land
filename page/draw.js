@@ -20,12 +20,14 @@ function paintLand(view,box=D.area){const a=D.area,x0=Math.max(a[0],Math.floor(b
   o[q]=r*l;o[q+1]=g*l;o[q+2]=b*(l<1?l+(1-l)*.16:l);o[q+3]=255}
  TX.putImageData(im,x0-X0,y0-Y0)}
 function lookFrom(o){VIS=new Float32Array(GW*GH);const z=eye(o),[i0,j0,i1,j1]=cells();for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)VIS[j*GW+i]=clear(o.x,o.y,z,X0+i*C,Y0+j*C,E[j*GW+i]+1.7)?1:0}
-let CT={thin:new Path2D,thick:new Path2D,tags:[]},PEAKS=[]
+let CT={thin:new Path2D,thick:new Path2D,tags:[]},PEAKS=[],DEPTHS=[]
 function contours(){const thin=new Path2D,thick=new Path2D,tags=[],[i0,j0,i1,j1]=cells(),[x0,y0,x1,y1]=D.area,X=i=>X0+i*C,Y=j=>Y0+j*C;for(let j=j0;j<j1;j++)for(let i=i0;i<i1;i++){const k=j*GW+i,a=E[k],b=E[k+1],c=E[k+GW+1],d=E[k+GW],lo=Math.min(a,b,c,d),hi=Math.max(a,b,c,d)
   for(let v=Math.max(5,Math.ceil(lo/5)*5);v<hi;v+=5){const P=[];if(a<v!=b<v)P.push([i+(v-a)/(b-a),j]);if(b<v!=c<v)P.push([i+1,j+(v-b)/(c-b)]);if(d<v!=c<v)P.push([i+(v-d)/(c-d),j+1]);if(a<v!=d<v)P.push([i,j+(v-a)/(d-a)])
    const T=v%20?thin:thick;for(let n=0;n+1<P.length;n+=2){T.moveTo(X(P[n][0]),Y(P[n][1]));T.lineTo(X(P[n+1][0]),Y(P[n+1][1]))}
    if(!(v%20)&&P.length==2){const p=[X(P[0][0]),Y(P[0][1])];if(p[0]>x0+50&&p[1]>y0+40&&p[0]<x1-50&&p[1]<y1-40&&!tags.some(t=>hyp(t.p,p)<(t.v==v?190:45)))tags.push({p,v,a:Math.atan((P[1][1]-P[0][1])/(P[1][0]-P[0][0]||1e-6))})}}}
- CT={thin,thick,tags};PEAKS=[];for(let j=j0+3;j<j1-2;j+=2)for(let i=i0+3;i<i1-2;i+=2){const z=E[j*GW+i];const p=[X(i),Y(j)];if(z<25||p[0]<x0+45||p[1]<y0+40||p[0]>x1-45||p[1]>y1-40)continue;let top=true;for(let b=-15;b<=15&&top;b+=3)for(let a=-15;a<=15;a+=3)if(i+a>=i0&&i+a<=i1&&j+b>=j0&&j+b<=j1&&E[(j+b)*GW+i+a]>z){top=false;break}if(top&&!PEAKS.some(q=>hyp(q.p,p)<90))PEAKS.push({p,z})}}
+ CT={thin,thick,tags};DEPTHS=[];for(const l of D.lines)if(l.t=='lake'){const P=ring(l),X=P.map(p=>p[0]),Y=P.map(p=>p[1]);m=[X,Y].map(v=>v.reduce((a,b)=>a+b)/v.length);let low=1e9,at;for(let y=Math.min(...Y);y<=Math.max(...Y);y+=C)for(let x=Math.min(...X);x<=Math.max(...X);x+=C){const z=ground(x,y);if(within(x,y)&&(z<low-.05||z<low+.05&&hyp([x,y],m)<hyp(at,m))&&inside([x,y],P)){low=z;at=[x,y]}}if(at)DEPTHS.push({p:at,d:lakeLevel(l)-low})}
+  else if(water(l)){const P=walk(l),Z=levels(l,P),n=Math.max(1,Math.round(P.at(-1)[2]/250));for(let i=0;i<n;i++){const k=Math.floor((i+.5)/n*P.length),[x,y]=P[k];if(within(x,y))DEPTHS.push({p:[x,y],d:Z[k]-ground(x,y)})}}
+ PEAKS=[];for(let j=j0+3;j<j1-2;j+=2)for(let i=i0+3;i<i1-2;i+=2){const z=E[j*GW+i];const p=[X(i),Y(j)];if(z<25||p[0]<x0+45||p[1]<y0+40||p[0]>x1-45||p[1]>y1-40)continue;let top=true;for(let b=-15;b<=15&&top;b+=3)for(let a=-15;a<=15;a+=3)if(i+a>=i0&&i+a<=i1&&j+b>=j0&&j+b<=j1&&E[(j+b)*GW+i+a]>z){top=false;break}if(top&&!PEAKS.some(q=>hyp(q.p,p)<90))PEAKS.push({p,z})}}
 
 const blob=(x,X,Y,r,f)=>{x.fillStyle=f;x.beginPath();x.arc(X,Y,r,0,7);x.fill()},trace=(x,P,close)=>{x.beginPath();P.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));if(close)x.closePath()},stroke=(x,P,w,c,close)=>{trace(x,P,close);x.lineWidth=w;x.strokeStyle=c;x.stroke()}
 const TREE=[.6,.8,1].map(m=>[[47,83,64,64,105,74,91,132,86],[54,89,58,75,116,67,109,147,80],[42,74,64,58,97,80,84,121,92],[74,101,54,100,127,63,138,158,80],[51,86,59,71,112,76,102,140,85]].map((v,s)=>{const c=mkc(48,48),x=c.getContext('2d'),k=i=>`rgb(${v.slice(i,i+3).map(q=>q*m|0)})`;x.scale(1.5,1.5)

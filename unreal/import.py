@@ -1,8 +1,9 @@
 """Runs inside the Unreal editor (Tools, Execute Python Script), after export.mjs. One way only: map to Unreal.
 First run: makes the level /Game/Name/Lvl_Name, with the name of the map file. Later runs: updates it.
 Rewritten each time: the land layer "Map", all ground paint on it, and every actor with a tag "map:...", trees, water, walls, fences, cliffs.
+If you say yes to the character, the level gets the game mode of your project.
 Never touched: the land layer "Hand" (sculpt there), and actors that you add yourself."""
-import array, base64, json, os, unreal as u
+import array, base64, json, os, re, unreal as u
 HERE = os.path.dirname(os.path.abspath(__file__)); 
 D = json.load(open(HERE + '/out/map.json')); DIR = '/Game/' + D['name']; LEVEL = DIR + '/Lvl_' + D['name']; A = json.load(open(HERE + '/assets.json')); lib = u.EditorAssetLibrary
 actors = u.get_editor_subsystem(u.EditorActorSubsystem); levels = u.get_editor_subsystem(u.LevelEditorSubsystem); lands = u.get_editor_subsystem(u.LandscapeEditorSubsystem)
@@ -71,13 +72,30 @@ def many():
         b = f.get_editor_property('body_instance'); b.set_editor_property('collision_profile_name', 'NoCollision' if t == 'water' else 'BlockAll'); f.set_editor_property('body_instance', b); lib.save_loaded_asset(f)
         if L: u.InstancedFoliageActor.add_instances(w, f, [place(t, x) for x in L])
 
+def start():  # the start point of the map follows the map. A start point that you add yourself stays.
+    x, y, z = D['start']; at = u.Vector(x, y, z + 150); all_ = [a for a in actors.get_all_level_actors() if isinstance(a, u.PlayerStart)]; own = [a for a in all_ if 'start:map' in [str(t) for t in a.tags]]
+    if own: own[0].set_actor_location(at, False, True)
+    elif not all_: a = actors.spawn_actor_from_class(u.PlayerStart, at, u.Rotator()); a.tags = ['start:map']
+
 def first_light():
     def add(c, z, r=(0, 0, 0)): return actors.spawn_actor_from_class(c, u.Vector(0, 0, z), u.Rotator(*r))
     s = add(u.DirectionalLight, 30000, (0, -42, -50)); s.light_component.set_editor_property('atmosphere_sun_light', True); add(u.SkyAtmosphere, 0); k = add(u.SkyLight, 30000); k.light_component.set_editor_property('real_time_capture', True); add(u.ExponentialHeightFog, 0)
-    x, y, z = D['start']; actors.spawn_actor_from_class(u.PlayerStart, u.Vector(x, y, z + 150), u.Rotator())
 
 new = not lib.does_asset_exist(LEVEL)
 if new: levels.new_level(LEVEL, False); first_light()
 elif u.get_editor_subsystem(u.UnrealEditorSubsystem).get_editor_world().get_path_name().split('.')[0] != LEVEL: levels.load_level(LEVEL)
-land(); places(); many(); levels.save_current_level(); lib.save_directory(DIR, True)
+land(); places(); many(); start(); levels.save_current_level(); lib.save_directory(DIR, True)
 print(LEVEL, 'made' if new else 'updated', len(D['items']), 'places')
+
+def character():  # the game mode of this project, or of the Third Person template, if its character can walk
+    own = re.search(r'/[\w/]+\.\w+', u.GameMapsSettings.get_game_maps_settings().get_editor_property('global_default_game_mode').export_text())
+    for path in ([own[0]] if own else []) + ['/Game/ThirdPerson/Blueprints/BP_ThirdPersonGameMode.BP_ThirdPersonGameMode_C']:
+        mode = u.load_class(None, path); pawn = mode and u.get_default_object(mode).get_editor_property('default_pawn_class')
+        if pawn and isinstance(u.get_default_object(pawn), u.Character): return mode
+
+def drop():  # puts the character at the start point and presses Play
+    mode = character()
+    if not mode: u.EditorDialog.show_message('map2land', 'This project has no character that can run. Add the Third Person template: Content Drawer, Add, Add Feature or Content Pack. Then run this again.', u.AppMsgType.OK); return
+    w = u.get_editor_subsystem(u.UnrealEditorSubsystem).get_editor_world(); w.get_world_settings().set_editor_property('default_game_mode', mode); levels.save_current_level(); levels.editor_request_begin_play()
+
+if u.EditorDialog.show_message('map2land', 'The map is ready. Drop a character on it and run around now? Press Esc to stop.', u.AppMsgType.YES_NO, u.AppReturnType.NO) == u.AppReturnType.YES: drop()

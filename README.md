@@ -4,14 +4,18 @@ Draw a game map in 2D, edit it by hand or with AI, and turn it into Unreal terra
 
 ## Use it
 
-Open `page/index.html` in Chrome or Edge. Make a new map file, or open `example-map.json`. Keep your own maps in `maps/`. Git ignores that folder.
+Open `page/index.html` in Chrome or Edge, or your own website, see below. Press **Maps** to make a map. Then choose a folder for your maps, for example `maps/`. Git ignores that folder. Each map is one file, and every change is saved to it by itself.
 
 Press **Help** in the editor to see all features.
 
 ## Work in a team
 
-- **Each on your own file:** start from the same map file and keep a copy of that first file. Work on different areas. Later, ask an AI to merge your files. It needs the first file to know what each of you changed.
-- **Together on one map:** share the editor online, see below. Press **Sync now** to send your changes and get the changes of others. You can also turn on automatic sync in **Settings**.
+Share the editor online, see below.
+
+- **Sync now** sends your changes and gets the changes of others. If two people changed the same thing, you see both maps side by side and choose what to keep.
+- **Lock** a map to be the only one who can send changes. Others can make their own locked copy. An AI can join the copies later.
+
+Without a website, start from the same file and keep a copy of that first file. An AI can then join your files.
 
 ## Use an AI (optional)
 
@@ -27,6 +31,8 @@ Made with Unreal 5.9. It uses landscape functions that Epic marks as experimenta
 
 1. Run `node unreal/export.mjs maps/my-map.json`.
 2. In Unreal, turn on the Python plugin. Choose **Tools > Execute Python Script** and pick `unreal/import.py`.
+
+Unreal then asks if you want to drop a character on the map and run around. This needs a project with a character, for example the Third Person template.
 
 You get the land, ground types and water, with plain blocks for buildings and trees. Set your own models in `unreal/assets.json`.
 

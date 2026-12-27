@@ -1,0 +1,34 @@
+// Three maps side by side: mine, the result, theirs. What only one side changed is joined without a question. Where both changed the same thing, the user chooses.
+const cmp=$('#cmp');let C3=null // what is on show: {o, start, pick, r, maps, pics, see}
+// Draws a whole map on a picture of its own with the page's own drawing code. The page has one map at a time, so the open one is put back at once.
+function pictureOf(d){const old=[D,H,F,G],v=view=='sight'?'elevation':view,[x0,y0,x1,y1]=d.area,k=1.5,c=mkc((x1-x0)*k,(y1-y0)*k),grid=$('#grid').checked
+ D=d;H=Float32Array.from(d.H,v=>v/50);F=Float32Array.from(d.F,v=>v/255);G=d.G;$('#grid').checked=false
+ try{cut();paintLand(v);contours();things();render(c.getContext('2d'),(x1-x0)/2,(y1-y0)/2,k*2,{x:x0,y:y0,z:.5},false)}finally{[D,H,F,G]=old;$('#grid').checked=grid}return c}
+const redrawLive=()=>{cut();relook();paintLand(view);contours();things();ask()}
+const WORD={pos:'place',p:'shape',w:'width',r:'turn',s:'size',n:'number of houses',size:'spread',note:'notes',main:'main place',t:'type',g:'surface',l0:'water height at the start',l1:'water height at the end',dep:'depth',z:'height',h:'height of the rocks',name:'name'}
+const thing=(d,c)=>d[c.kind]?.find(o=>o.id==c.id),title=o=>o.name||(KIND[o.t]||LINE[o.t]).n
+function spot(c,d,e){if(c.kind=='land')return[(c.box[0]+c.box[2])/2,(c.box[1]+c.box[3])/2];if(c.kind=='area')return[d.area[0]+60,d.area[1]+60];const o=thing(d,c)||thing(e,c);return o.p?o.p[o.p.length>>1]:[o.x,o.y]}
+const value=(c,v)=>c.field=='*'?v?'keeps it':'deletes it':c.field=='p'?v.length+' points':c.field=='pos'?v.map(Math.round).join(', '):v==null||v===''?'empty':String(v).slice(0,60)
+function rowText(c){const[a,,b]=C3.maps,n=C3.o.names[2];if(c.kind=='land')return[`Land near ${square(...spot(c,a,b))}`,`${c.box[2]-c.box[0]+4} × ${c.box[3]-c.box[1]+4} m. You both painted it.`];if(c.kind=='area')return['Map size',`Mine: ${c.mine[2]-c.mine[0]} × ${c.mine[3]-c.mine[1]} m. ${n}: ${c.theirs[2]-c.theirs[0]} × ${c.theirs[3]-c.theirs[1]} m`]
+ return[title(thing(a,c)||thing(b,c))+(c.field=='*'?'':': '+(WORD[c.field]||c.field)),`Mine: ${value(c,c.mine)}. ${n}: ${value(c,c.theirs)}`]}
+// o = {base, theirs, names: [mine, result, theirs], title, go: text of the button, use(result)}
+function compare(o){C3={o,start:SYNC.clone(mine()),pick:{}};C3.r=SYNC.merge(o.base,C3.start,o.theirs);C3.maps=[C3.start,C3.r.result,o.theirs];C3.pics=C3.maps.map(pictureOf);redrawLive()
+ $('#c-h').textContent=o.title;$('#c-ok').textContent=o.go;$('#c-theirs').textContent='All '+o.names[2].replace(/^The/,'the');$('#c-mine').hidden=$('#c-theirs').hidden=!C3.r.conflicts.length;$('#c-maps').innerHTML=o.names.map(n=>`<figure><figcaption>${esc(n)}</figcaption><canvas></canvas></figure>`).join('')
+ C3.see={x:0,y:0,z:1};if(!cmp.open)cmp.showModal();rows();const c=$('#c-maps canvas'),a=C3.maps[1].area,z=Math.min(c.clientWidth/(a[2]-a[0]),c.clientHeight/(a[3]-a[1]));C3.see={z,x:a[0]-(c.clientWidth/z-a[2]+a[0])/2,y:a[1]-(c.clientHeight/z-a[3]+a[1])/2};show3()}
+function rows(){const{r,pick,o}=C3,left=r.conflicts.filter(c=>!pick[c.key]).length,n=(k,w)=>r.from[k].length?`${r.from[k].length} ${r.from[k].length>1?'changes':'change'} from ${w}`:''
+ const both=[n('mine','you'),n('theirs',o.names[2].replace(/^The/,'the').replace(/’s$/,''))].filter(Boolean).join(', ');$('#c-say').textContent=(both?`Joined without a question: ${both}. `:'')+(left?`Choose what to keep: ${left} left.`:'')
+ $('#c-list').innerHTML=r.conflicts.map((c,i)=>{const[a,b]=rowText(c),w=pick[c.key];return`<div class="pickrow" data-i="${i}"><b>${i+1}</b><div>${esc(a)}<small>${esc(b)}</small></div><button data-w="mine" aria-pressed="${w=='mine'}">Mine</button><button data-w="theirs" aria-pressed="${w=='theirs'}">${esc(o.names[2])}</button></div>`}).join('');$('#c-ok').disabled=!!left;show3()}
+function show3(){if(!C3||!cmp.open)return;const q=devicePixelRatio,{x,y,z}=C3.see;[...document.querySelectorAll('#c-maps canvas')].forEach((c,i)=>{const w=c.clientWidth,h=c.clientHeight,d=C3.maps[i];if(c.width!=Math.round(w*q)||c.height!=Math.round(h*q)){c.width=Math.round(w*q);c.height=Math.round(h*q)}
+  const g=c.getContext('2d');g.setTransform(q,0,0,q,0,0);g.clearRect(0,0,w,h);g.imageSmoothingQuality='high';g.drawImage(C3.pics[i],(d.area[0]-x)*z,(d.area[1]-y)*z,(d.area[2]-d.area[0])*z,(d.area[3]-d.area[1])*z)
+  C3.r.conflicts.forEach((t,n)=>{const p=spot(t,d,C3.maps[2-i]||C3.maps[0]),a=(p[0]-x)*z,b=(p[1]-y)*z,chosen=C3.pick[t.key];if(t.kind=='land'){g.strokeStyle='#ffd35c';g.lineWidth=2;g.setLineDash([6,4]);g.strokeRect((t.box[0]-x)*z,(t.box[1]-y)*z,(t.box[2]-t.box[0])*z,(t.box[3]-t.box[1])*z);g.setLineDash([])}
+   g.beginPath();g.arc(a,b,11,0,7);g.fillStyle=chosen?'#ffd35c':'#c43f2c';g.fill();g.lineWidth=2;g.strokeStyle='#1d2b27';g.stroke();g.fillStyle=chosen?'#1d2b27':'#fff';g.font='700 12px system-ui';g.textAlign='center';g.fillText(n+1,a,b+4)})})}
+function choose3(f){for(const c of C3.r.conflicts){const w=f(c);if(w)C3.pick[c.key]=w}const at=$('#c-list').scrollTop;C3.r=SYNC.merge(C3.o.base,C3.start,C3.o.theirs,C3.pick);C3.maps[1]=C3.r.result;C3.pics[1]=pictureOf(C3.r.result);redrawLive();rows();$('#c-list').scrollTop=at}
+$('#c-list').onclick=e=>{const r=e.target.closest('.pickrow'),b=e.target.closest('button');if(!r)return;const c=C3.r.conflicts[r.dataset.i],w=b?.dataset.w;if(b){choose3(x=>x==c&&w);return $(`#c-list [data-i="${r.dataset.i}"] [data-w=${w}]`).focus()}
+ const p=spot(c,C3.maps[0],C3.maps[2]),v=$('#c-maps canvas'),s=C3.see;s.z=Math.max(s.z,1);s.x=p[0]-v.clientWidth/2/s.z;s.y=p[1]-v.clientHeight/2/s.z;show3()}
+$('#c-mine').onclick=()=>choose3(()=>'mine');$('#c-theirs').onclick=()=>choose3(()=>'theirs');$('#c-no').onclick=()=>cmp.close();cmp.addEventListener('close',()=>{$('#c-maps').innerHTML='';if(C3){C3=null;connect()}}) // closed without a choice: automatic sync goes on, or waits when there is something to choose
+$('#c-ok').onclick=async()=>{const{o,start,r}=C3;C3=null;cmp.close();if(!await keep(content()+'}'))return say('Could not keep a copy of your map, so nothing was changed.');if(SYNC.diff(start,mine()))return compare(o);o.use(r.result)} // the map changed behind the window: look again
+$('#c-maps').onpointerdown=e=>{if(e.target.tagName!='CANVAS')return;e.target.setPointerCapture(e.pointerId);C3.drag=[e.clientX,e.clientY,C3.see.x,C3.see.y]}
+$('#c-maps').onpointermove=e=>{const d=C3?.drag;if(!d)return;C3.see.x=d[2]-(e.clientX-d[0])/C3.see.z;C3.see.y=d[3]-(e.clientY-d[1])/C3.see.z;show3()}
+$('#c-maps').onpointerup=$('#c-maps').onpointercancel=()=>{if(C3)C3.drag=null}
+$('#c-maps').addEventListener('wheel',e=>{if(!C3||e.target.tagName!='CANVAS')return;e.preventDefault();const r=e.target.getBoundingClientRect(),s=C3.see,a=e.clientX-r.left,b=e.clientY-r.top,z=clamp(s.z*Math.exp(-clamp(e.deltaY,-60,60)*.006),.1,4);s.x+=a/s.z-a/z;s.y+=b/s.z-b/z;s.z=z;show3()},{passive:false})
+addEventListener('resize',show3)
