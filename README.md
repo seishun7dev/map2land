@@ -8,6 +8,11 @@ Open `page/index.html` in Chrome or Edge. Make a new map file, or open `example-
 
 Press **Help** in the editor to see all features.
 
+## Work in a team
+
+- **Each on your own file:** start from the same map file and keep a copy of that first file. Work on different areas. Later, ask an AI to merge your files. It needs the first file to know what each of you changed.
+- **Together on one map:** share the editor online, see below. Press **Sync now** to send your changes and get the changes of others. You can also turn on automatic sync in **Settings**.
+
 ## Use an AI (optional)
 
 You need Node.js 20 or later. Run `npm install` in `mcp/`, then connect your AI program. For Claude Code:
@@ -41,6 +46,12 @@ npx wrangler secret put PASSWORD
 node sync.check.mjs
 node mcp/check.mjs
 ```
+
+## Contribute
+
+Fork the repo, make your change, run the tests, and open a pull request. For a large change, open an issue first. Keep it simple, and add no packages unless you must.
+
+Other engines are welcome, for example Unity or Godot. Add a folder such as `unity/` next to `unreal/`, and use `unreal/export.mjs` as the example. The map file and the editor stay the same for all engines.
 
 ## License
 

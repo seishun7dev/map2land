@@ -6,7 +6,7 @@ let base=null,room=null,rev=0,ws=null,up=false,wait=0,want=false,owed=false,fail
 const LOCAL=location.protocol=='file:'
 let file=null,fileFails=0,filing=false
 // How this computer syncs: 0 = off, -1 = only when Sync now is pressed, otherwise the seconds between sends while editing. View, zoom and tools are never sent, only the map.
-const mode=()=>LS('sync')??(online?3:0),auto=()=>mode()>0
+const mode=()=>LS('sync')??(online?-1:0),auto=()=>mode()>0
 const mine=()=>SYNC.quant({...D,H,F,G})
 
 // Copies are kept in this browser's own storage.
