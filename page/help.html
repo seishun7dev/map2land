@@ -1,0 +1,83 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>map2land: help</title>
+<style>
+body{margin:0;background:#1d2b27;color:#eef2e8;font:16px/1.5 "Avenir Next","Segoe UI",system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:28px 20px 60px}h1{font-size:28px;line-height:1.2;margin:0 0 6px}h2{font-size:19px;margin:34px 0 8px;padding-top:14px;border-top:1px solid #35483f}
+p,ul,ol{margin:0 0 10px}ul,ol{padding-left:22px}li{margin:4px 0}a{color:#ffd35c}nav{columns:3 180px;margin:18px 0 0}nav a{display:block;padding:3px 0}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;padding:7px 12px 7px 0;border-bottom:1px solid #35483f}th{font-weight:600;width:30%}
+kbd{background:#34473f;border-radius:4px;padding:1px 6px;font:inherit;font-size:14px;white-space:nowrap}:focus-visible{outline:2px solid #ffd35c;outline-offset:2px}
+</style>
+<main>
+<h1>map2land: help</h1>
+<p>Use this tool to design land for a game from above. Two or more people can work on the same map. <a href="index.html">Open the map</a></p>
+<nav aria-label="On this page"><a href="#start">Start</a><a href="#local">On your computer</a><a href="#move">Look around</a><a href="#select">Select and change</a><a href="#many">Move many things</a><a href="#land">Land and forest</a><a href="#draw">Roads, water, fields</a><a href="#place">Places</a><a href="#size">Map size</a><a href="#views">Views</a><a href="#measure">Measure and check</a><a href="#together">Work together</a><a href="#saved">Save and undo</a><a href="#snapshots">Snapshots</a><a href="#files">Files</a><a href="#ai">Use an AI</a><a href="#unreal">Unreal</a><a href="#messages">Messages</a><a href="#keys">Keys</a></nav>
+
+<h2 id="start">Start</h2>
+<ol><li>Open the website.</li><li>Type your name and the password.</li><li>Press <b>Open</b>.</li></ol>
+<p>The browser remembers your name and the password. All people use the same password.</p>
+
+<h2 id="local">On your computer</h2>
+<p>You can use the editor without the website, the password and the internet. Use Chrome or Edge.</p>
+<ol><li>Open <b>index.html</b> from the folder of the editor.</li><li>Press <b>Open a map file</b>, or <b>New map file</b>.</li><li>Allow the editor to save changes to the file.</li></ol>
+<ul><li>The map is one file. Each change is saved to it in one or two seconds.</li><li>Another program, for example an AI, can change the same file. The page shows the change in one or two seconds.</li><li>If both change different things, both changes stay. If both change the same thing, yours is used. The other version is kept in <b>Snapshots</b>.</li><li>When you open the page again, press <b>Open</b> and the name of your file. The browser can ask for permission again.</li><li>Nothing is sent to the website. To share, use <b>File</b>, <b>Open a copy</b> on the website.</li></ul>
+
+<h2 id="move">Look around</h2>
+<ul><li>Drag an empty part of the map to move the view.</li><li>Use the mouse wheel, or pinch on a trackpad, to zoom. The <b>+</b> and <b>−</b> buttons also zoom.</li><li>Press <b>Fit</b> to see the full map.</li><li>The numbers on the right and bottom edges are metres. The letters and numbers on the other edges name the squares, for example D3. One square is 100 m wide.</li><li>The bar below the map shows the square, the height and the slope at the mouse.</li></ul>
+
+<h2 id="select">Select and change</h2>
+<ul><li>Choose <b>Select, move</b>. Click a thing to select it. Drag it to move it.</li><li>The right panel shows its name, size, direction and notes. Change them there.</li><li>Drag the yellow dot above a place to turn it. Hold <kbd>Shift</kbd> to turn in steps of 15°.</li><li>Roads and paths that end at a place move with that place.</li><li>Press <b>← All places</b> or <kbd>Esc</kbd> to go back to the list.</li><li><b>Copy</b> makes a second one. <b>Delete</b> removes it.</li></ul>
+
+<h2 id="many">Move many things</h2>
+<ol><li>Choose <b>Select many</b>.</li><li>Drag a box around the things. Click a thing to add it or remove it.</li><li>Drag inside the box to move all of them.</li></ol>
+<ul><li><b>Move the land too</b> also moves the height and the forest in the box. Clear it to move only the things.</li><li>The land in the box keeps its height. A band of 40 m around it blends into the new place. The tool fills the old place from the land around it.</li><li>A road or river that leaves the box stays joined. It becomes longer or shorter.</li><li>A road that goes through the box without a point in it stays. The panel tells you. Click the road to add it.</li><li>Without a box, only the things move. The land stays.</li></ul>
+
+<h2 id="land">Land and forest</h2>
+<p>Hold the mouse button and drag. Set <b>Brush size</b> and <b>Strength</b> in the right panel.</p>
+<table><tr><th>Raise, Lower</th><td>Makes the land higher or lower.</td></tr><tr><th>Smooth</th><td>Makes rough land even.</td></tr><tr><th>Make level</th><td>Gives the land the height of the point where you start.</td></tr><tr><th>Plant trees, Clear trees</th><td>Adds or removes forest. Trees stay off roads, water, fields and buildings.</td></tr><tr><th>Paint ground</th><td>Sets the ground type: grass, earth, rock, gravel, sand, mud, paving or leaves. You do not have to paint. The map chooses a type from the slope, forest, fields, roads and water. <b>Automatic</b> removes your paint.</td></tr></table>
+
+<h2 id="draw">Roads, water, fields</h2>
+<ul><li>Choose a type. Click along the way. Double-click or press <kbd>Enter</kbd> to finish.</li><li>For a field or a lake, click each corner. The tool makes a lake round.</li><li>A new road joins a line that is near the mouse.</li><li>To change a line, select it. Drag a yellow dot to bend it. Drag a small white dot to add a point. Click a yellow dot and press <kbd>Delete</kbd> to remove the point.</li><li>The land follows what you draw. A river cuts its bed, and a lake cuts its basin. A road is cut into the slope. A rice field is made level. The land goes back when you move or delete the line.</li></ul>
+<p>Select a line to set these in the right panel:</p>
+<table><tr><th>River, stream</th><td>Water height at the start and at the end, and water depth. A stream follows the land down.</td></tr><tr><th>Lake</th><td>Water height, and depth in the middle. At first, the water is 0.3 m below the lowest part of the shore.</td></tr><tr><th>Road, foot path</th><td>Surface: earth, gravel, paving, rock or grass.</td></tr><tr><th>Rice field</th><td>Height of the level field.</td></tr><tr><th>Cliff</th><td>Height of the rocks. It shows where rock models stand in the game. It does not change the land.</td></tr></table>
+
+<h2 id="place">Places</h2>
+<ul><li>Choose a type. Click the map to put it there. Click again for one more. Press <kbd>Esc</kbd> to stop.</li><li>A house turns to the nearest road. A bridge, a ford and a gate turn across the line.</li><li><b>Group of houses</b> fills an area with houses. Set the number and the spread. <b>Split into houses</b> makes each house a separate thing.</li><li><b>Main place</b> puts a place in the tables of distance and view.</li><li><b>Name only</b> is a label without a building.</li></ul>
+
+<h2 id="size">Map size</h2>
+<ul><li>Choose <b>Map size</b>. Press <b>+</b> or <b>−</b> for a side. Each press is 50 m.</li><li>Things on the map do not move. New land continues the hills, the flat ground and the forest at the edge.</li><li>Roads and rivers do not become longer. Drag their last dot to the new edge.</li><li>When you make the map smaller, nothing is deleted. The land comes back when you add the side again. Some places can then be outside. Zoom out and drag them back.</li><li>Square names and metres start at the top left corner. They change when you add land in the north or west.</li><li>The smallest side is 400 m. The largest map is 2400 × 1900 m.</li></ul>
+
+<h2 id="views">Views</h2>
+<table><tr><th>Satellite</th><td>Land, trees and buildings in natural colours.</td></tr><tr><th>Elevation</th><td>Height as colours.</td></tr><tr><th>Steepness</th><td>Where people can walk, and where there are cliffs.</td></tr><tr><th>Where you can walk</th><td>Green: you can go there on foot from the village. Yellow: flat enough, but there is no way to it. Red: steeper than 44°. Blue: water deeper than 1 m. Dark: a wall, fence or cliff. Bridges and gates are open. Houses and trees are not counted.</td></tr><tr><th>Ground types</th><td>What the ground is made of.</td></tr><tr><th>Simple</th><td>A plain map.</td></tr><tr><th>Roads, Forest, Water and fields, Buildings and walls</th><td>Shows one subject. The other things are pale.</td></tr><tr><th>Seen from a place</th><td>What a person can see from one place. Select the place and press <b>Seen from here</b>.</td></tr></table>
+<p>Use the check boxes at the top to show or hide the grid, height lines, height numbers, height colours, trees and names. <b>Snap to grid</b> moves things in steps of 10 m.</p>
+
+<h2 id="measure">Measure and check</h2>
+<ul><li>Choose <b>Measure</b> and drag. The panel shows the distance, the time to walk and run, and a side view of the land.</li><li>Select a place to see the travel time by road to each main place, and which main places it can see.</li><li>The list of places shows notes in yellow. Examples: a road is too steep to walk, a road crosses the river without a ford, or water is higher than its shore.</li></ul>
+
+<h2 id="together">Work together</h2>
+<ul><li>The top of the page shows who works on the map now.</li><li>Open <b>Settings</b> to choose when this computer syncs: off, only when you press <b>Sync now</b>, or every 3, 10, 30 or 60 seconds while you edit.</li><li>Only changes to the map are sent. Your view, zoom and tools stay on your computer. If nothing changed, nothing is sent.</li><li>If two people change different things, both changes stay.</li><li>If two people change the same thing, the change that arrives last is used. The other version is kept in <b>Snapshots</b>.</li></ul>
+
+<h2 id="saved">Save and undo</h2>
+<ul><li>Each change is saved in this browser. Then it is sent to the online map.</li><li>You can work without internet. Your changes are sent when the connection is back, unless sync is off.</li><li><b>Undo</b> goes back up to 60 steps. It removes only your own changes. The steps are lost when you close the page.</li></ul>
+
+<h2 id="snapshots">Snapshots</h2>
+<ul><li>A snapshot is a copy of the full map. Press <b>Snapshots</b>, then <b>Save snapshot online</b>.</li><li>The online list keeps 5. It shows when each one was saved, who saved it, and who edited the map before it. When there are 5, you choose the one to replace.</li><li><b>Load</b> changes the map for all people. The map you had is first copied to this computer.</li><li>The list also shows copies on this computer.</li></ul>
+
+<h2 id="files">Files</h2>
+<table><tr><th>Save picture</th><td>Saves the current view as an image.</td></tr><tr><th>Save a copy</th><td>Saves the map as a file.</td></tr><tr><th>Open a copy</th><td>Opens a map file. It replaces the map for all people. Your old map is copied first.</td></tr><tr><th>Choose map file</th><td>Only on your computer. Changes the file that the editor uses.</td></tr><tr><th>Start again</th><td>Goes back to the first design. Your old map is copied first.</td></tr></table>
+
+<h2 id="ai">Use an AI</h2>
+<p>Set it up once on each computer:</p>
+<ol><li>Install <b>Node.js</b>, version 20 or later.</li><li>In a terminal, go to the folder <b>mcp</b> and run <b>npm install</b>. Only this step needs the internet.</li><li>Connect your AI program. For Claude Code, run <b>claude mcp add map2land -- node "/full/path/to/map2land/mcp/server.mjs"</b>. For another AI program, add an MCP server with the command <b>node</b> and that same path.</li><li>Start a new session. Allow <b>map2land</b> if the program asks.</li></ol>
+<p>You do not start the MCP yourself. The AI program starts it and stops it.</p>
+<ul><li>An AI program on your computer can read and change your map file. It uses the <b>map2land</b> MCP in the folder <b>mcp</b>. It does not use the website.</li><li>Tell the AI which map file to use, and what you want. You can keep the page open and see the changes.</li><li>The AI asks one question when your request is not clear. It can undo its own changes.</li><li>To join your map with the map of a friend, give the AI both files and tell it whose parts to use. Also give it the file that you both started from. <b>Keep a copy of that file.</b> Without it, the AI cannot know if a thing was added or deleted, and asks you about each difference.</li><li>The result is a new file. Your two files do not change.</li><li>The file <b>mcp/feedback.md</b> lists what the AI could not do with its tools.</li></ul>
+
+<h2 id="unreal">Unreal</h2>
+<ol><li>Run <b>node unreal/export.mjs</b> and the path of the map file.</li><li>In Unreal, choose <b>Tools</b>, <b>Execute Python Script</b>, and <b>unreal/import.py</b>.</li></ol>
+<ul><li>The first time, this makes a level with the name of the map file. For example, <b>my-map.json</b> becomes <b>My_map/Lvl_My_map</b>. After that, it updates the level.</li><li>It goes one way: from the map to Unreal. Changes that you make in Unreal do not come back to the map.</li><li>To change the land in Unreal, use the land layer <b>Hand</b>. The layer <b>Map</b>, and all things from the map, are written again each time.</li><li>Buildings, trees, rocks and water are plain blocks. Set the real models in <b>unreal/assets.json</b>.</li><li>If you change the map size, delete the land in Unreal first. The changes on the layer <b>Hand</b> are then lost.</li></ul>
+
+<h2 id="messages">Messages</h2>
+<table><tr><th>Saved online</th><td>All your changes are in the online map.</td></tr><tr><th>Saved. Not synced yet</th><td>The change is safe in this browser. It is not online yet.</td></tr><tr><th>No connection</th><td>The page tries 5 times. It tries again when you edit, when the internet is back, or when you return to the tab.</td></tr><tr><th>Not saved!</th><td>The browser could not save. Keep the page open. Then use <b>File</b>, <b>Save a copy</b>.</td></tr><tr><th>Saved to (file name)</th><td>All your changes are in the map file.</td></tr><tr><th>Saved in this browser only</th><td>No map file is chosen. Use <b>File</b>, <b>Choose map file</b>.</td></tr><tr><th>Not saved to the file</th><td>The file was moved, is damaged, or cannot be changed. Your changes are safe in this browser. The page tried 5 times, and tries again when you edit.</td></tr><tr><th>The editor was updated</th><td>Reload the page.</td></tr><tr><th>Wrong password</th><td>Open <b>Settings</b> and type the password again.</td></tr></table>
+
+<h2 id="keys">Keys</h2>
+<table><tr><th><kbd>V</kbd></th><td>Select, move</td></tr><tr><th><kbd>M</kbd></th><td>Measure</td></tr><tr><th><kbd>G</kbd></th><td>Show or hide the grid</td></tr><tr><th><kbd>Space</kbd> and drag</th><td>Move the view with any tool</td></tr><tr><th>Arrow keys</th><td>Move the selected place 1 m. With <kbd>Shift</kbd>, 10 m.</td></tr><tr><th><kbd>[</kbd> and <kbd>]</kbd></th><td>Change the brush size, or turn a place</td></tr><tr><th><kbd>Cmd D</kbd></th><td>Copy the selected thing</td></tr><tr><th><kbd>Delete</kbd></th><td>Delete the selected thing or point</td></tr><tr><th><kbd>Cmd Z</kbd>, <kbd>Cmd Shift Z</kbd></th><td>Undo, redo</td></tr><tr><th><kbd>Esc</kbd></th><td>Stop, or go back</td></tr></table>
+<p>On Windows, use <kbd>Ctrl</kbd> and not <kbd>Cmd</kbd>.</p>
+</main></html>

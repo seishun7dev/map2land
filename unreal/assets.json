@@ -1,0 +1,29 @@
+{
+  "read me": "What Unreal uses for each type on the map. Change asset to your own mesh and run import.py again. size = length, width, height in m of the grey block; remove it for a finished asset, which keeps its own size. ground = base colour now, replace the material M_Ground later.",
+  "ground": {"Grass": [0.16, 0.27, 0.07], "Earth": [0.30, 0.18, 0.09], "Rock": [0.23, 0.22, 0.20], "Gravel": [0.42, 0.38, 0.30], "Sand": [0.60, 0.49, 0.30], "Mud": [0.13, 0.09, 0.06], "Paving": [0.50, 0.47, 0.42], "Leaves": [0.13, 0.17, 0.05]},
+  "types": {
+    "house": {"asset": "/Engine/BasicShapes/Cube", "size": [13.5, 8.6, 5.5], "colour": [0.35, 0.22, 0.11]},
+    "store": {"asset": "/Engine/BasicShapes/Cube", "size": [16, 10, 7], "colour": [0.6, 0.57, 0.5]},
+    "long": {"asset": "/Engine/BasicShapes/Cube", "size": [28, 9.5, 5.5], "colour": [0.35, 0.22, 0.11]},
+    "smith": {"asset": "/Engine/BasicShapes/Cube", "size": [15, 10, 5.5], "colour": [0.2, 0.16, 0.14]},
+    "farm": {"asset": "/Engine/BasicShapes/Cube", "size": [21, 13, 7], "colour": [0.42, 0.28, 0.14]},
+    "shrine": {"asset": "/Engine/BasicShapes/Cube", "size": [19, 13, 9], "colour": [0.55, 0.08, 0.04]},
+    "castle": {"asset": "/Engine/BasicShapes/Cube", "size": [30, 30, 34], "colour": [0.75, 0.74, 0.7]},
+    "tower": {"asset": "/Engine/BasicShapes/Cube", "size": [9, 9, 14], "colour": [0.4, 0.27, 0.15]},
+    "gate": {"asset": "/Engine/BasicShapes/Cube", "size": [17, 8, 9], "colour": [0.2, 0.2, 0.22]},
+    "beacon": {"asset": "/Engine/BasicShapes/Cylinder", "size": [8, 8, 4], "colour": [0.9, 0.3, 0.05]},
+    "camp": {"asset": "/Engine/BasicShapes/Cone", "size": [14, 14, 6], "colour": [0.5, 0.1, 0.06]},
+    "yard": {"asset": "/Engine/BasicShapes/Cube", "size": [40, 28, 0.3], "colour": [0.55, 0.44, 0.28]},
+    "well": {"asset": "/Engine/BasicShapes/Cylinder", "size": [3, 3, 1.2], "colour": [0.4, 0.4, 0.4]},
+    "ford": {"asset": "/Engine/BasicShapes/Cube", "size": [36, 7, 0.1], "colour": [0.45, 0.43, 0.36]},
+    "bridge": {"asset": "/Engine/BasicShapes/Cube", "size": [42, 7, 0.8], "colour": [0.35, 0.22, 0.1]},
+    "weir": {"asset": "/Engine/BasicShapes/Cube", "size": [30, 1.5, 1.5], "colour": [0.4, 0.27, 0.15]},
+    "tree": {"asset": "/Engine/BasicShapes/Cone", "size": [14, 14, 18], "colour": [0.06, 0.16, 0.05]},
+    "rock": {"asset": "/Engine/BasicShapes/Sphere", "size": [10, 8, 7], "colour": [0.3, 0.29, 0.27]},
+    "forest": {"asset": "/Engine/BasicShapes/Cone", "size": [5, 5, 10], "colour": [0.05, 0.13, 0.04]},
+    "water": {"asset": "/Engine/BasicShapes/Plane", "size": [1, 1, 1], "colour": [0.03, 0.14, 0.18]},
+    "wall": {"asset": "/Engine/BasicShapes/Cube", "size": [1, 1, 1], "colour": [0.5, 0.48, 0.43]},
+    "fence": {"asset": "/Engine/BasicShapes/Cube", "size": [1, 1, 1], "colour": [0.3, 0.19, 0.1]},
+    "cliff": {"asset": "/Engine/BasicShapes/Cube", "size": [1, 1, 1], "colour": [0.25, 0.24, 0.22]}
+  }
+}

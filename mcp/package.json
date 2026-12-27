@@ -1,0 +1,7 @@
+{
+  "name": "map2land-mcp",
+  "private": true,
+  "type": "module",
+  "description": "Lets an AI read and change a map file of the map editor, on this computer only.",
+  "dependencies": { "@modelcontextprotocol/server": "^2.6.0", "zod": "^4.2.0" }
+}
