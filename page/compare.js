@@ -1,7 +1,7 @@
 // Three maps side by side: mine, the result, theirs. What only one side changed is joined without a question. Where both changed the same thing, the user chooses.
 const cmp=$('#cmp');let C3=null // what is on show: {o, start, pick, r, maps, pics, see}
 // Draws a whole map on a picture of its own with the page's own drawing code. The page has one map at a time, so the open one is put back at once.
-function pictureOf(d){const old=[D,H,F,G],v=view=='sight'?'elevation':view,[x0,y0,x1,y1]=d.area,k=1.5,c=mkc((x1-x0)*k,(y1-y0)*k),grid=$('#grid').checked
+function pictureOf(d){const old=[D,H,F,G],v=view=='sight'?'elevation':view,[x0,y0,x1,y1]=d.area,k=1.5,c=mkc(Math.ceil((x1-x0)*k),Math.ceil((y1-y0)*k)),grid=$('#grid').checked
  D=d;H=Float32Array.from(d.H,v=>v/50);F=Float32Array.from(d.F,v=>v/255);G=d.G;$('#grid').checked=false
  try{cut();paintLand(v);contours();things();render(c.getContext('2d'),(x1-x0)/2,(y1-y0)/2,k*2,{x:x0,y:y0,z:.5},false)}finally{[D,H,F,G]=old;$('#grid').checked=grid}return c}
 const redrawLive=()=>{cut();relook();paintLand(view);contours();things();ask()}

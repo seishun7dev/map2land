@@ -1,5 +1,6 @@
 {
   "read me": "What Unreal uses for each type on the map. Change asset to your own mesh and run import.py again. size = length, width, height in m of the grey block; remove it for a finished asset, which keeps its own size. ground = base colour now, replace the material M_Ground later.",
+  "sun": {"time": 14.5, "read me": "Hour of the day for a new level: 6 is sunrise in the east, 12 is noon, 18 is sunset in the west. Later runs do not touch the sun."},
   "ground": {"Grass": [0.16, 0.27, 0.07], "Earth": [0.30, 0.18, 0.09], "Rock": [0.23, 0.22, 0.20], "Gravel": [0.42, 0.38, 0.30], "Sand": [0.60, 0.49, 0.30], "Mud": [0.13, 0.09, 0.06], "Paving": [0.50, 0.47, 0.42], "Leaves": [0.13, 0.17, 0.05]},
   "types": {
     "house": {"asset": "/Engine/BasicShapes/Cube", "size": [13.5, 8.6, 5.5], "colour": [0.35, 0.22, 0.11]},
@@ -24,6 +25,7 @@
     "water": {"asset": "/Engine/BasicShapes/Plane", "size": [1, 1, 1], "colour": [0.03, 0.14, 0.18]},
     "wall": {"asset": "/Engine/BasicShapes/Cube", "size": [1, 1, 1], "colour": [0.5, 0.48, 0.43]},
     "fence": {"asset": "/Engine/BasicShapes/Cube", "size": [1, 1, 1], "colour": [0.3, 0.19, 0.1]},
-    "cliff": {"asset": "/Engine/BasicShapes/Cube", "size": [1, 1, 1], "colour": [0.25, 0.24, 0.22]}
+    "cliff": {"asset": "/Engine/BasicShapes/Cube", "size": [1, 1, 1], "colour": [0.25, 0.24, 0.22]},
+    "stairs": {"asset": "/Engine/BasicShapes/Cube", "size": [1, 1, 1], "colour": [0.5, 0.48, 0.43]}
   }
 }

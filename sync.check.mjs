@@ -6,7 +6,7 @@ const start=unpack(JSON.parse(fs.readFileSync(new URL('example-map.json',import.
 const b0=blank(),kept=apply(blank(),clean(diff(b0,start),b0));assert.equal(diff(kept,start),null,'the real map must pass the checks unchanged')
 // ---- land: the page's own code, run here
 const{GW,GH,NO,X0,Y0,okArea,renumber}=SYNC,cellAt=(x,y)=>Math.round((y-Y0)/4)*GW+Math.round((x-X0)/4)
-const L=new Function('SYNC',src+';return{setMap:d=>{D={items:d.items,lines:d.lines,area:d.area};H=d.H.slice();F=d.F.slice();G=(d.G||new Uint8Array(GW*GH)).slice()},H:()=>H,F:()=>F,G:()=>G,fill,moveLand,over,cells,unpack,D:()=>D,fresh}')(SYNC)
+const L=new Function('SYNC',src+';return{setMap:d=>{D={items:d.items,lines:d.lines,area:d.area};H=d.H.slice();F=d.F.slice();G=(d.G||new Uint8Array(GW*GH)).slice()},H:()=>H,F:()=>F,G:()=>G,fill,moveLand,over,cells,unpack,D:()=>D,fresh,steps,unrealArea}')(SYNC)
 const file=JSON.parse(fs.readFileSync(new URL('example-map.json',import.meta.url))),oldH=new Int16Array(Uint8Array.from(atob(file.H),c=>c.charCodeAt(0)).buffer)
 const holes=()=>{const[a,b,c,e]=L.cells(),h=L.H();let n=0;for(let j=b;j<=e;j++)for(let i=a;i<=c;i++)n+=h[j*GW+i]==NO;return n}
 for(let n=0;n<oldH.length;n++)assert.equal(start.H[cellAt(n%301*4,(n/301|0)*4)],oldH[n],'an old map must open with the same heights')
@@ -22,6 +22,10 @@ L.over(h0,f0,L.G());assert.equal(holes(),0)
 L.unpack(file);for(const[box,dx,dy]of[[[300,100,500,260],120,80],[[300,100,500,260],4,0],[[0,0,150,150],80,60],[[1000,700,1200,900],-200,-40],[[100,100,300,300],-100,-100]]){L.setMap({items:[],lines:[],area:[0,0,1200,900],H:h0,F:f0});L.moveLand(box,dx,dy);const h=L.H(),f=L.F();assert.equal(holes(),0);let low=1e9;for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const x=X0+i*4,y=Y0+j*4,n=j*GW+i;if(x>=box[0]&&x<=box[2]&&y>=box[1]&&y<=box[3]){assert.equal(h[cellAt(x+dx,y+dy)],h0[n]);assert.equal(f[cellAt(x+dx,y+dy)],f0[n])}if(h0[n]==NO)assert.equal(h[n],NO);else low=Math.min(low,h[n])}assert(low>=0,'no trench')}
 L.setMap({items:[],lines:[],area:[0,0,1200,900],H:h0,F:f0});L.moveLand([0,0,1200,900],0,0);assert.equal(holes(),0)
 L.fresh();assert.equal(holes(),0)
+// sizes that Unreal takes, also at the limit of the grid
+for(const[a,b]of[[[0,0,1200,900],[0,0,1197,882]],[[0,0,1197,882],[0,0,1197,882]],[[-600,-500,1800,1400],[-600,-500,1794,1390]],[[0,0,400,400],[0,0,441,441]]])assert.deepEqual(L.unrealArea(a),b)
+// stairs up an even slope: 18 cm each, never under the land, no gap
+{const S=L.steps({t:'stairs',w:4,p:[[100,100],[150,100]]},x=>(x-100)*.5);S.forEach((s,i)=>{const lo=(s[0]-s[4]/2-100)*.5,hi=(s[0]+s[4]/2-100)*.5;assert(s[2]>=hi-.08&&s[2]<=lo+.24,'step on the land');if(i)assert(s[2]-S[i-1][2]<.181&&s[0]-s[4]/2<=S[i-1][0]+S[i-1][4]/2)});assert(S.length>130)}
 
 let id=1e6;const edit=d=>{const o=d.items[rnd(d.items.length)],l=d.lines[rnd(d.lines.length)];[()=>{o.x=rnd(1200)},()=>{o.name='n'+rnd(99)},()=>{l.p[rnd(l.p.length)]=[rnd(1200),rnd(900)]},()=>d.items.push({id:id++,t:'house',name:'',x:rnd(1200),y:9,r:0,s:1}),()=>{if(d.items.length>5)d.items.splice(rnd(d.items.length),1)},()=>{const n=cellAt(rnd(1200),9);for(let k=0;k<40;k++)d.H[n+k%5]=rnd(5000)/50+.003},()=>{d.F[cellAt(rnd(1200),9)]=Math.random()},()=>{const a=[-50*rnd(9),-50*rnd(9),1200+50*rnd(9),900+50*rnd(9)];d.area=a;L.setMap(d);L.fill();d.H=L.H();d.F=L.F();d.G=L.G()},()=>{d.G[cellAt(rnd(1200),9)]=rnd(9)},()=>{l.l0=rnd(9);l.g=1+rnd(8)},()=>{if(o.note)delete o.note;else o.note='x'}][rnd(11)]()}
 const sorted=d=>{const q=quant(d);return{...q,items:[...q.items].sort((a,b)=>a.id-b.id),lines:[...q.lines].sort((a,b)=>a.id-b.id)}}
@@ -47,5 +51,5 @@ for(let run=0;run<(+process.argv[2]||60);run++){let hub=clone(start),rev=1;const
  for(let i=0;i<30;i++)for(const p of P){join(p);send(p);for(const q of P)while(q.inbox.length)read(q)}
  for(const p of P)assert.equal(diff(sorted(hub),sorted(p.d)),null,'maps differ after run '+run)}
 // bad input
-const h=clone(start);assert.deepEqual(clean({items:{5:{id:5,t:'<img>',name:'a',x:1,y:1,r:0,s:1},'-1':null,x:3},H:[1,'a',9e9,1,2,99999],lines:{1:{p:[[1]]}}},h),{});assert.deepEqual(clean(JSON.parse('{"items":{"__proto__":{"x":1}}}'),h),{});assert.deepEqual(clean(null,h),{});for(const a of[[0,0,1200],[0,0,1210,900],[-9000,0,1200,900],[0,0,300,900],'x'])assert.deepEqual(clean({area:a},h),{})
+const h=clone(start);assert.deepEqual(clean({items:{5:{id:5,t:'<img>',name:'a',x:1,y:1,r:0,s:1},'-1':null,x:3},H:[1,'a',9e9,1,2,99999],lines:{1:{p:[[1]]}}},h),{});assert.deepEqual(clean(JSON.parse('{"items":{"__proto__":{"x":1}}}'),h),{});assert.deepEqual(clean(null,h),{});for(const a of[[0,0,1200],[0,0,1210.5,900],[-9000,0,1200,900],[0,0,300,900],'x'])assert.deepEqual(clean({area:a},h),{})
 console.log('ok')

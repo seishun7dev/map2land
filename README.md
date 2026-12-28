@@ -32,9 +32,9 @@ Made with Unreal 5.9. It uses landscape functions that Epic marks as experimenta
 1. Run `node unreal/export.mjs maps/my-map.json`.
 2. In Unreal, turn on the Python plugin. Choose **Tools > Execute Python Script** and pick `unreal/import.py`.
 
-Unreal then asks if you want to drop a character on the map and run around. This needs a project with a character, for example the Third Person template.
+You get the land, ground types, water and stairs, with plain blocks for buildings and trees. Set your own models, and the time of day for a new level, in `unreal/assets.json`. Run both steps again after a change: only what changed is written.
 
-You get the land, ground types and water, with plain blocks for buildings and trees. Set your own models in `unreal/assets.json`.
+Unreal takes map sides in steps of 63 m. **Map size** in the editor uses these steps.
 
 ## Share online (optional)
 

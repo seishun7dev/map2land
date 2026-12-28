@@ -1,10 +1,12 @@
 // What changed between two maps, and how to combine it with another person's changes. Used by the page and by the online server.
 // A map here is {items, lines, area, H, F}. H is height * 50, F is forest * 255, G is painted ground (0 = automatic, else a number from GROUND in land.js). The page's own H and F are plain numbers (Float32Array).
 globalThis.SYNC=(()=>{
-const V=5 // raise this when an older open page could no longer work with the online server
+const V=6 // raise this when an older open page could no longer work with the online server
 // One large grid of 4 m cells that never moves. `area` [west, north, east, south] in metres is the part that is the map. A cell that never had land has the height NO.
-const X0=-600,Y0=-500,C=4,GW=601,GH=476,NO=-600,N=GW*GH,AREA=[0,0,1200,900],OLD=[150,125,301,226]
-const okArea=a=>Array.isArray(a)&&a.length==4&&a.every(v=>Number.isInteger(v)&&v%50==0)&&a[0]>=X0&&a[1]>=Y0&&a[2]<=X0+(GW-1)*C&&a[3]<=Y0+(GH-1)*C&&a[2]-a[0]>=400&&a[3]-a[1]>=400
+const X0=-600,Y0=-500,C=4,GW=601,GH=476,NO=-600,N=GW*GH,AREA=[0,0,1197,882],OLD=[150,125,301,226]
+// Unreal land is made of blocks of 63 m, so a side of 63, 126, 189 ... m fits it exactly. Other sizes are allowed.
+const BLOCK=63
+const okArea=a=>Array.isArray(a)&&a.length==4&&a.every(v=>Number.isInteger(v))&&a[0]>=X0&&a[1]>=Y0&&a[2]<=X0+(GW-1)*C&&a[3]<=Y0+(GH-1)*C&&a[2]-a[0]>=400&&a[3]-a[1]>=400
 const js=JSON.stringify,copy=v=>v&&typeof v=='object'?structuredClone(v):v,KINDS=['items','lines']
 const MUL={H:50,F:255},whole=(g,v)=>Math.round((g=='F'?Math.max(0,Math.min(1,v)):v)*MUL[g]),plain=a=>a instanceof Float32Array
 const quant=d=>({items:d.items,lines:d.lines,area:d.area,H:plain(d.H)?Int16Array.from(d.H,v=>whole('H',v)):d.H,F:plain(d.F)?Uint8Array.from(d.F,v=>whole('F',v)):d.F,G:d.G})
@@ -51,7 +53,7 @@ function merge(base,mine,theirs,pick={}){const m=quant(mine),t=quant(theirs),b=b
  return{result:out,conflicts,from}}
 
 // Never trust what comes over the network: unknown fields and odd values are dropped.
-const TYPES={items:'house group farm store long smith shrine castle tower gate beacon camp yard well ford bridge weir tree rock note'.split(' '),lines:'road path river stream wall fence rice crop cliff lake'.split(' ')}
+const TYPES={items:'house group farm store long smith shrine castle tower gate beacon camp yard well ford bridge weir tree rock note'.split(' '),lines:'road path river stream wall fence rice crop cliff lake stairs'.split(' ')}
 const num=(a,b)=>v=>Number.isFinite(v)&&v>=a&&v<=b,text=n=>v=>typeof v=='string'&&v.length<=n,flag=v=>v===0||v===1||typeof v=='boolean',opt=f=>Object.assign(v=>v===null||f(v),{opt:1}),pos=num(-5000,5000)
 const both={id:v=>Number.isSafeInteger(v)&&v>0,name:text(200),note:opt(text(5000))}
 const FIELD={items:{...both,t:v=>TYPES.items.includes(v),x:pos,y:pos,r:num(-1e6,1e6),s:num(.1,5),n:opt(num(0,100)),size:opt(num(1,500)),main:opt(flag),left:opt(flag),right:opt(flag)},
@@ -72,11 +74,11 @@ const pack=d=>{const q=quant(d);let a=GW,b=GH,c=-1,e=-1;for(let n=0;n<N;n++)if(q
  return{version:2,area:q.area,grid:[a,b,w,h],cell:C,items:q.items,lines:q.lines,H:cut(q.H),F:cut(q.F),...(q.G.some(v=>v)&&{G:cut(q.G)})}}
 // Files can come from anybody: a thing with an unknown type, or with text where a number belongs, is refused.
 const sound=(K,o)=>!!o&&['id','t',...(K=='items'?['x','y']:['p'])].every(k=>k in o)&&Object.keys(o).every(k=>o[k]===undefined||!Object.hasOwn(FIELD[K],k)||FIELD[K][k](o[k]))
-const unpack=m=>{const[a,b,w,h]=m.grid||OLD,d={items:copy(m.items),lines:copy(m.lines),area:[...(m.area||AREA)],H:blank().H,F:blank().F,G:blank().G},P=new Int16Array(un64(m.H).buffer),Q=un64(m.F),S=m.G?un64(m.G):null
+const unpack=m=>{const[a,b,w,h]=m.grid||OLD,d={items:copy(m.items),lines:copy(m.lines),area:[...(m.area||[0,0,1200,900])],H:blank().H,F:blank().F,G:blank().G},P=new Int16Array(un64(m.H).buffer),Q=un64(m.F),S=m.G?un64(m.G):null
  if(![a,b,w,h].every(v=>Number.isInteger(v)&&v>=0)||a+w>GW||b+h>GH||P.length!=w*h||Q.length!=w*h||S&&S.length!=w*h||!okArea(d.area)||!Array.isArray(d.items)||!Array.isArray(d.lines)||KINDS.some(K=>!d[K].every(o=>sound(K,o))))throw Error('This is not a map file.')
  for(let j=0;j<h;j++){d.H.set(P.subarray(j*w,j*w+w),(b+j)*GW+a);d.F.set(Q.subarray(j*w,j*w+w),(b+j)*GW+a);if(S)d.G.set(S.subarray(j*w,j*w+w),(b+j)*GW+a)}return d}
 // Cell numbers from before the size could change, in place.
 const renumber=op=>{for(const g of['H','F'])for(let v=op[g]||[],i=0;i<v.length;i+=2)v[i]=(OLD[1]+(v[i]/OLD[2]|0))*GW+OLD[0]+v[i]%OLD[2]}
 // New flat land, 3 m high.
 const flat=()=>{const d=blank();for(let j=0;j<=AREA[3]/C;j++)d.H.fill(150,(j-Y0/C)*GW-X0/C,(j-Y0/C)*GW-X0/C+AREA[2]/C+1);return d}
-return{V,X0,Y0,C,GW,GH,NO,AREA,okArea,renumber,flat,diff,apply,merge,clean,quant,clone,blank,pack,unpack,TYPES}})()
+return{V,X0,Y0,C,GW,GH,NO,AREA,BLOCK,okArea,renumber,flat,diff,apply,merge,clean,quant,clone,blank,pack,unpack,TYPES}})()

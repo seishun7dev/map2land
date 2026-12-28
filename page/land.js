@@ -16,7 +16,7 @@ const inside=(p,P)=>{let r=false;for(let i=0,j=P.length-1;i<P.length;j=i++)if(P[
 const KIND={
  house:{n:'House',r:9},group:{n:'Group of houses',r:70},farm:{n:'Farmhouse',r:26},store:{n:'Storehouse',r:11},long:{n:'Longhouse',r:15},smith:{n:'Smithy',r:12},shrine:{n:'Shrine',r:24},castle:{n:'Castle',r:66},
  tower:{n:'Watchtower',r:7},gate:{n:'Gate',r:9},beacon:{n:'Signal fire',r:8},camp:{n:'Camp',r:25},yard:{n:'Open yard',r:20},well:{n:'Well',r:5},ford:{n:'Ford',r:24},bridge:{n:'Bridge',r:22},weir:{n:'Fish weir',r:16},tree:{n:'Big old tree',r:13},rock:{n:'Rocks',r:13},note:{n:'Name only',r:12}}
-const LINE={road:{n:'Road',w:8},path:{n:'Foot path',w:3.5},river:{n:'River',w:30},stream:{n:'Stream',w:8},lake:{n:'Lake',closed:1},wall:{n:'Stone wall',w:5},fence:{n:'Fence',w:2},rice:{n:'Rice field',closed:1},crop:{n:'Dry field',closed:1},cliff:{n:'Cliff',w:4}}
+const LINE={road:{n:'Road',w:8},path:{n:'Foot path',w:3.5},stairs:{n:'Stairs',w:4},river:{n:'River',w:30},stream:{n:'Stream',w:8},lake:{n:'Lake',closed:1},wall:{n:'Stone wall',w:5},fence:{n:'Fence',w:2},rice:{n:'Rice field',closed:1},crop:{n:'Dry field',closed:1},cliff:{n:'Cliff',w:4}}
 // Ground types. 0 means the map chooses by itself: see surface().
 const GROUND=['Automatic','Grass','Earth','Rock','Gravel','Sand','Mud','Paving','Leaves']
 let D,H,F,G=new Uint8Array(GW*GH),E=new Float32Array(GW*GH),uid=1
@@ -50,7 +50,7 @@ const sample=(A,x,y)=>{const a=D.area;x=clamp((clamp(x,a[0],a[2])-X0)/C,0,GW-1.0
 const ground=(x,y)=>sample(E,x,y)
 // Points about 4 m apart along a line, with the distance from its start.
 function walk(l){const o=[];let s=0,q=null;for(const p of curve(l.p)){if(q){const d=hyp(q,p),k=Math.ceil(d/C);for(let i=1;i<=k;i++)o.push([q[0]+(p[0]-q[0])*i/k,q[1]+(p[1]-q[1])*i/k,s+d*i/k]);s+=d}else o.push([...p,0]);q=p}return o}
-const water=l=>l.t=='river'||l.t=='stream',way=l=>l.t=='road'||l.t=='path',deep=l=>l.dep??(l.t=='river'?1.2:.4)
+const water=l=>l.t=='river'||l.t=='stream',way=l=>l.t=='road'||l.t=='path'||l.t=='stairs',cover=l=>l.g||(l.t=='stairs'?7:2),deep=l=>l.dep??(l.t=='river'?1.2:.4)
 // Height of the water at each of those points: an even fall from l0 at the start to l1 at the end.
 // A stream also follows the land down, so it never hangs in the air.
 const levels=(l,P)=>{let low=1e9;return P.map(p=>{const z=(l.l0??0)+((l.l1??0)-(l.l0??0))*p[2]/(P.at(-1)[2]||1);return l.t=='stream'?low=Math.min(low,z,sample(H,p[0],p[1])-.2):z})}
@@ -73,7 +73,7 @@ function surface(s=C){const[x0,y0,x1,y1]=D.area,w=Math.round((x1-x0)/s)+1,h=Math
  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const x=x0+i*s,y=y0+j*s,a=Math.hypot(ground(x+2,y)-ground(x-2,y),ground(x,y+2)-ground(x,y-2))/4;A[j*w+i]=a>.84?3:sample(F,x,y)>.45?8:1}
  const put=(X0_,Y0_,X1_,Y1_,f)=>{for(let j=Math.max(0,Math.ceil((Y0_-y0)/s));j<=Math.min(h-1,(Y1_-y0)/s);j++)for(let i=Math.max(0,Math.ceil((X0_-x0)/s));i<=Math.min(w-1,(X1_-x0)/s);i++){const v=f(x0+i*s,y0+j*s);if(v)A[j*w+i]=v}}
  for(const l of D.lines)if(LINE[l.t].closed){const P=ring(l),X=P.map(p=>p[0]),Y=P.map(p=>p[1]);put(Math.min(...X),Math.min(...Y),Math.max(...X),Math.max(...Y),(x,y)=>inside([x,y],P)&&({rice:6,lake:4}[l.t]||2))}
- for(const[L,r,v]of[[D.lines.filter(way),l=>Math.max(l.w/2,s*.7),l=>l.g||2],[D.lines.filter(water),l=>l.w/2+3,()=>4]])for(const l of L)for(const p of walk(l).flatMap((p,i,a)=>i?[p,[(p[0]+a[i-1][0])/2,(p[1]+a[i-1][1])/2]]:[p]))put(p[0]-r(l),p[1]-r(l),p[0]+r(l),p[1]+r(l),(x,y)=>Math.hypot(x-p[0],y-p[1])<=r(l)&&v(l))
+ for(const[L,r,v]of[[D.lines.filter(way),l=>Math.max(l.w/2,s*.7),cover],[D.lines.filter(water),l=>l.w/2+3,()=>4]])for(const l of L)for(const p of walk(l).flatMap((p,i,a)=>i?[p,[(p[0]+a[i-1][0])/2,(p[1]+a[i-1][1])/2]]:[p]))put(p[0]-r(l),p[1]-r(l),p[0]+r(l),p[1]+r(l),(x,y)=>Math.hypot(x-p[0],y-p[1])<=r(l)&&v(l))
  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const v=own(x0+i*s,y0+j*s);if(v)A[j*w+i]=v}return{w,h,A,s}}
 // Height of the water at a point, or null where it is dry.
 function waterAt(x,y){let b=null,d0=1e9;for(const l of D.lines)if(l.t=='lake'&&inside([x,y],ring(l))){b=lakeLevel(l);d0=0}for(const l of D.lines)if(water(l)){const P=walk(l),h=levels(l,P);P.forEach((p,i)=>{const d=Math.hypot(p[0]-x,p[1]-y);if(d<l.w/2+8&&d<d0){d0=d;b=h[i]}})}return b!=null&&b>ground(x,y)?b:null}
@@ -83,7 +83,7 @@ function steep(l){const P=walk(l);let bad=0,top=0;for(let i=1;i<P.length;i++){co
 // It starts from the first group of houses, else from a main place. Bridges and gates are open. Houses and trees are not counted.
 const WALK=['Too steep','You can walk here','Walkable, but no way to it','Deep water','Wall, fence or cliff']
 const walkStart=()=>D.items.find(o=>o.t=='group'&&within(o.x,o.y))||D.items.find(o=>o.main&&within(o.x,o.y))||D.items.find(o=>within(o.x,o.y))
-function walkable(){const s=2,[x0,y0,x1,y1]=D.area,w=(x1-x0)/s+1,h=(y1-y0)/s+1,A=new Uint8Array(w*h),i_=x=>Math.round((x-x0)/s),j_=y=>Math.round((y-y0)/s)
+function walkable(){const s=2,[x0,y0,x1,y1]=D.area,w=Math.round((x1-x0)/s)+1,h=Math.round((y1-y0)/s)+1,A=new Uint8Array(w*h),i_=x=>Math.round((x-x0)/s),j_=y=>Math.round((y-y0)/s)
  const disc=(x,y,r,f)=>{for(let j=Math.max(0,j_(y-r));j<=Math.min(h-1,j_(y+r));j++)for(let i=Math.max(0,i_(x-r));i<=Math.min(w-1,i_(x+r));i++)if(Math.hypot(x0+i*s-x,y0+j*s-y)<=r)f(j*w+i,x0+i*s,y0+j*s)}
  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const x=x0+i*s,y=y0+j*s;if(Math.hypot(ground(x+2,y)-ground(x-2,y),ground(x,y+2)-ground(x,y-2))/4<=.966)A[j*w+i]=2}
  for(const l of D.lines){if(water(l)){const P=walk(l),z=levels(l,P);P.forEach((p,n)=>disc(p[0],p[1],l.w/2+8,(k,x,y)=>{if(z[n]-ground(x,y)>1)A[k]=3}))}
@@ -93,6 +93,14 @@ function walkable(){const s=2,[x0,y0,x1,y1]=D.area,w=(x1-x0)/s+1,h=(y1-y0)/s+1,A
  const o=walkStart(),go=[];if(o)for(let r=2;r<60&&!go.length;r+=4)disc(o.x,o.y,r,k=>{if(A[k]==2&&!go.length){A[k]=1;go.push(k)}})
  while(go.length){const k=go.pop(),i=k%w;for(const n of[i?k-1:-1,i<w-1?k+1:-1,k-w,k+w])if(A[n]==2){A[n]=1;go.push(n)}}
  return{w,h,A,s,near:(x,y,r)=>{let ok=false;disc(x,y,r,k=>{ok||=A[k]==1});return ok}}}
+// The steps of stairs, each 18 cm high: [x, y, height of the top, turn, length]. Steep land gives short steps, flat land gives long ones. h(x, y) is the height of the land.
+function steps(l,h=ground){const P=walk(l),R=.18,out=[];let top=null,from,turn;const end=(x,y)=>{const d=hyp(from,[x,y]);if(d>.01)out.push([(from[0]+x)/2,(from[1]+y)/2,top,turn,d+.05])}
+ for(let i=1;i<P.length;i++){const[a,b]=[P[i-1],P[i]],d=hyp(a,b),n=Math.ceil(d/.1);if(!d)continue;const t=Math.atan2(b[1]-a[1],b[0]-a[0]),s=l.w/2-.1
+  for(let k=0;k<n;k++){const x=a[0]+(b[0]-a[0])*k/n,y=a[1]+(b[1]-a[1])*k/n,z=Math.max(...[-s,0,s].map(q=>h(x-Math.sin(t)*q,y+Math.cos(t)*q))),up=top==null||z>top+1e-6||z<top-1.5*R
+   if(up||t!=turn){if(top!=null)end(x,y);if(up)top=Math.ceil(z/R-1e-6)*R;from=[x,y];turn=t}}}
+ if(top!=null)end(...P.at(-1));return out}
+// The side that Unreal takes and that is nearest to this map, for the east and south edge.
+const unrealArea=(a=D.area)=>[a[0],a[1],...[0,1].map(k=>{const B=SYNC.BLOCK,room=(k?Y0+(GH-1)*C:X0+(GW-1)*C)-a[k];return a[k]+clamp(Math.round((a[k+2]-a[k])/B),7,Math.floor(room/B))*B})]
 // Things that look wrong on the map, in plain words.
 function checks(){const w=[],R=D.lines.filter(water),X=D.items.filter(o=>['ford','bridge'].includes(o.t)),name=o=>o.name||(KIND[o.t]||LINE[o.t]).n
  for(const l of D.lines.filter(way)){for(const r of R)if(r.t=='river'&&curve(l.p).some(p=>near(p,curve(r.p)).d<4&&!X.some(o=>hyp(p,[o.x,o.y])<34)))w.push(`${name(l)} crosses the river with no ford or bridge.`);const s=steep(l);if(s.bad)w.push(`${name(l)} is too steep to walk for ${s.bad} m. The steepest part is ${s.top}°.`)}

@@ -18,6 +18,7 @@ def floor(x, y):
     for q in hit or []:
         t = q.to_tuple()
         if isinstance(t[9], u.Landscape) or 'Landscape' in str(t[10]): return t[5].z, math.degrees(math.acos(max(-1, min(1, t[7].z))))
+    return 0 if hit else None  # 0: a stair or a building is on top of the land
 report['roads: steepest on map, in Unreal, metres of floor over 44 degrees'] = {}; miss = 0
 for r in D['roads']:
     P = [(x, y, floor(x, y)) for x, y in r['at']]; miss += sum(p[2] is None for p in P); P = [p for p in P if p[2]]; top = bad = 0
